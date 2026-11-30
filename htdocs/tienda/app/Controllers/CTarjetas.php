@@ -18,7 +18,7 @@ class CTarjetas extends BaseController
         $this->cliModel = new MClientes();
     }
 
-    public function tarjeta($cliente) {
+    public function tarjeta(int $cliente) {
         if($this->request->getPost("aniadirTarjeta")) {
             if(session()->get("tarjetas") == null) {
                 session()->set("tarjetas", []);
@@ -32,14 +32,23 @@ class CTarjetas extends BaseController
             $tarjetas[] = $tarjeta;
             session()->set("tarjetas", $tarjetas);
         }
-
-        $datos["cliente"] = $this->cliModel->find($cliente);
+        
+        $objCliente = $this->cliModel->find($cliente);
+        $datos["cliente"] = $objCliente;
         $datos["tarjetas"] = $this->tarjModel->where("cliente", $cliente)->findAll();
 
-        return view("tarjetas/v_tarjetas", $datos);
+        if($objCliente == null) {
+            return view("tarjetas/v_tarjetas", $datos);
+        }
+
+        if(session()->get("tarjetas")) {
+            $datos["tarjetasSesion"] = session()->get("tarjetas");
+            return view("tarjetas/v_tarjetas", $datos).view("tarjetas/v_aniadirtarjeta").view("tarjetas/v_tarjetasEnSesion", $datos);
+        }
+        return view("tarjetas/v_tarjetas", $datos).view("tarjetas/v_aniadirtarjeta");
     }
 
-    public function grabar($cliente) {
+    public function grabar(int $cliente) {
         $tarjetas = session()->get("tarjetas");
         foreach($tarjetas as $tarjeta){
             $this->tarjModel->insert($tarjeta);
@@ -49,7 +58,7 @@ class CTarjetas extends BaseController
         return redirect()->to("/tarjetas/$cliente");
     }
 
-    public function reset($cliente) {
+    public function reset(int $cliente) {
         session()->remove("tarjetas");
         return redirect()->to("/tarjetas/$cliente");
     }

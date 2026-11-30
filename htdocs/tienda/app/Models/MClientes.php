@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class MClientes extends Model
 {
-    protected $table            = 'clientess';
+    protected $table            = 'clientes';
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'object';
