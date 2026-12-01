@@ -28,3 +28,8 @@ $routes->match(["GET", "POST"], "clientes", "CClientes::alta");
 $routes->get("/tarjetas/grabar/(:any)", "CTarjetas::grabar/$1");
 $routes->get("/tarjetas/reset/(:any)", "CTarjetas::reset/$1");
 $routes->match(["GET", "POST"], "/tarjetas/(:any)", "CTarjetas::tarjeta/$1");
+
+// Ejemplo pizarra, utilidad Admin
+$routes->get("/admin", "CAdminProductos::index");
+$routes->match(["GET", "POST"], "/admin/editarproducto/(:any)", "CAdminProductos::editarProducto/$1");
+$routes->get("/admin/(:any)", "CAdminProductos::index/$1");
