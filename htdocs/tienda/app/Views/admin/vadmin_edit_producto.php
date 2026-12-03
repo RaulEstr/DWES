@@ -14,6 +14,9 @@
     foreach($categorias as $categoria) {
         $optCategorias[$categoria->id] = $categoria->nombre;
     }
+
+    echo view("admin/vadmin_imagenes_producto", ["imagenes"=>$producto->imagenes]);
+
     echo "<h2>ACTUALIZANDO PRODUCTO</h2>";
     if(session()->getFlashData("prodActualizado")) {
         echo "<p>".session()->getFlashData("prodActualizado")."</p>";
