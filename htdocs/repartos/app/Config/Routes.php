@@ -10,6 +10,8 @@ $routes->match(["GET", "POST"], "/seguimiento/(:any)", "GeneralController::segui
 
 // Cliente
 $routes->match(["GET", "POST"], "/cliente/panel", "ClienteController::index");
+$routes->match(["GET", "POST"], "/cliente/panel/aniadir", "ClienteController::aniadir");
+$routes->match(["GET", "POST"], "/cliente/panel/editar/(:any)", "ClienteController::editar/$1");
 
 // Transportista
 $routes->match(["GET", "POST"], "/transportista/panel", "TransportistaController::index");

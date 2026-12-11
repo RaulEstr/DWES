@@ -38,7 +38,7 @@ class GeneralController extends BaseController
     public function seguimiento(string $codigo) {
         $datos["envio"] = $this->enviosModel->where("codigo", $codigo)->find();
 
-        return view("general/v_seguimiento");
+        return view("general/v_seguimiento", $datos);
     }
 
     public function login() {
@@ -48,11 +48,11 @@ class GeneralController extends BaseController
             $usuario = $this->usuariosModel->where("email", $email)->where("password", $password)->find();
             if($usuario) {
                 $usuario = $usuario[0];
-                if($this->tiposModel->find($usuario->tipo)[0]->tipo == "Cliente") {
+                if($this->tiposModel->find($usuario->tipo)->tipo == "Cliente") {
                     $this->session->set("cliente", $this->clientesModel->where("usuario", $usuario->id)->find()[0]->id);
                     return redirect()->to("/cliente/panel");
                 }
-                if($this->tiposModel->find($usuario->tipo)[0]->tipo == "Transportista") {
+                if($this->tiposModel->find($usuario->tipo)->tipo == "Transportista") {
                     $this->session->set("transportista", $this->transModel->where("usuario", $usuario->id)->find()[0]->id);
                     return redirect()->to("/transportista/panel");
                 }
