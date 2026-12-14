@@ -2,18 +2,27 @@
 
 namespace App\Controllers;
 
+use App\Models\MBultos;
 use App\Models\MClientes;
 use App\Models\MEnvios;
+use App\Models\Mestados;
+use App\Models\MIncidencias;
 use stdClass;
 
 class ClienteController extends BaseController
 {
     protected MClientes $clienteModel;
     protected MEnvios $envioModel;
+    protected MBultos $bultoModel;
+    protected Mestados $estadoModel;
+    protected MIncidencias $inciModel;
 
     public function __construct() {
         $this->clienteModel = new MClientes();
         $this->envioModel = new MEnvios();
+        $this->bultoModel = new MBultos();
+        $this->estadoModel = new Mestados();
+        $this->inciModel = new MIncidencias();
     }
 
     public function index() {
@@ -23,10 +32,18 @@ class ClienteController extends BaseController
         }
 
         if($this->request->getPost("submitBorrar"))  {
+            $bultos = $this->bultoModel->where("envio", $this->request->getPost("id"))->find();
+            foreach($bultos as $bulto) {
+                $this->bultoModel->delete($bulto->id);
+            }
             $this->envioModel->delete($this->request->getPost("id"));
         }
 
-        $datos["envios"] = $this->envioModel->where("cliente", $this->session->get("cliente"))->orderBy("fecha_entrega")->findAll();
+        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->orderBy("fecha_entrega")->findAll();
+        foreach($envios as $envio) {
+            $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
+        }
+        $datos["envios"] = $envios;
 
         return view("cliente/v_panel", $datos);
     }
@@ -37,7 +54,11 @@ class ClienteController extends BaseController
             return redirect()->to(site_url()."/cliente/panel");
         }
 
-        $datos["envios"] = $this->envioModel->where("cliente", $this->session->get("cliente"))->orderBy("fecha_entrega")->findAll();
+        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->orderBy("fecha_entrega")->findAll();
+        foreach($envios as $envio) {
+            $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
+        }
+        $datos["envios"] = $envios;
         $datos["envioAEeditar"] = $this->envioModel->find($id);
 
         return view("cliente/v_panel", $datos);
@@ -56,13 +77,13 @@ class ClienteController extends BaseController
                 $bulto->fragil = true;
             }
             else {
-                $bulto->fragil = falsE;
+                $bulto->fragil = false;
             }
             if($this->request->getPost("urgente")) {
                 $bulto->urgente = true;
             }
             else {
-                $bulto->urgente = falsE;
+                $bulto->urgente = false;
             }
 
             $bultos[] = $bulto;
@@ -70,25 +91,75 @@ class ClienteController extends BaseController
         }
 
         if($this->request->getPost("submitAniadirEnvio")) {
+            $enviar = true;
             if(count($this->session->get("bultos")) == 0) {
                 $this->session->setFlashData("error", "Tienes que crear al menos un bulto para hacer un envio");
+                $enviar = false;
             }
             else {
                 $bultos = $this->session->get("bultos");
                 foreach($bultos as $bulto) {
                     if($bulto->urgente && $this->request->getPost("comision") < 5) {
                         $this->session->setFlashData("error", "Hay al menos un bulto urgente, la comisión tiene que ser de al menos 5€");
+                        $enviar = false;
                     }
                 }
             }
-            $this->session->remove("bultos");
+
+            if(trim($this->request->getPost("direccion")) == "" || trim($this->request->getPost("email")) == "" 
+                ||  trim($this->request->getPost("telefono")) == "" || trim($this->request->getPost("fecha_entrega")) == "") {
+                $enviar = false;
+            }
+
+            if($enviar) {
+                $envio = new stdClass();
+                $envio->direccion = trim($this->request->getPost("direccion"));
+                $envio->email = trim($this->request->getPost("email"));
+                $envio->telefono = trim($this->request->getPost("telefono"));
+                $envio->fecha_entrega = trim($this->request->getPost("fecha_entrega"));
+                $envio->comision = $this->request->getPost("comision");
+                $envio->estado = $this->estadoModel->where("estado", "Creado")->find()[0]->id;
+                $envio->cliente = $this->session->get("cliente");
+                $envio->codigo = $this->generarCodigo();
+
+                $envioId = $this->envioModel->insert($envio);
+                foreach($bultos as $bulto) {
+                    $bulto->envio = $envioId;
+                    $this->bultoModel->insert($bulto);
+                }
+                $this->session->remove("bultos");
+                return redirect()->to(site_url()."/cliente/panel");
+            }
+            
         }
 
-        $datos["envios"] = $this->envioModel->where("cliente", $this->session->get("cliente"))->orderBy("fecha_entrega")->findAll();
+        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->orderBy("fecha_entrega")->findAll();
+        foreach($envios as $envio) {
+            $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
+        }
+        $datos["envios"] = $envios;
+
         $datos["aniadir"] = true;
         return view("cliente/v_panel", $datos);
     }
 
+    private function generarCodigo() {
+        $codigo = "";
+        $letras = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9"];
+        for($i = 1; $i <= 20; $i++) {
+            $codigo .= $letras[array_rand($letras)];
+        }
+        return $codigo;
+    }
 
-    
+    public function enCurso() {
+        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->orderBy("fecha_entrega")->findAll();
+        foreach($envios as $envio) {
+            $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
+            $envio->textoEstado = $this->estadoModel->where("estado", $envio->estado)->find()[0]->estado;
+            $envio->indicencias = $this->inciModel->where("envio", $envio->id)->find();
+        }
+        $datos["envios"] = $envios;
+        return view("cliente/v_enCurso", $datos);
+    }
 }

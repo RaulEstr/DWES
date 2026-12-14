@@ -14,7 +14,7 @@
     }
     else {
         echo "<table class=\"table table-striped\">";
-        echo "<tr><th>Codigo</th><th>Direccion de entrega</th><th>Comision de transportista</th><th>Fecha estimada</th><th></th><th></th></tr>";
+        echo "<tr><th>Codigo</th><th>Direccion de entrega</th><th>Comision de transportista</th><th>Fecha estimada</th><th>Bultos</th><th></th><th></th></tr>";
         foreach($envios as $envio) {
             echo form_open();
             echo form_hidden("id", $envio->id);
@@ -23,6 +23,7 @@
                 echo "<td>$envio->direccion</td>";
                 echo "<td>".$envio->comision."€</td>";
                 echo "<td>$envio->fecha_entrega</td>";
+                echo "<td>".count($envio->bultos)."</td>";
                 echo "<td>".form_submit("submitEditar", "EDITAR")."</td>";
                 echo "<td>".form_submit("submitBorrar", "BORRAR")."</td>";
             echo "</tr>";
