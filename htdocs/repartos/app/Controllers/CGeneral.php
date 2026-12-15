@@ -9,7 +9,7 @@ use App\Models\MTransportistas;
 use App\Models\MUsuarios;
 use stdClass;
 
-class GeneralController extends BaseController
+class CGeneral extends BaseController
 {
     protected MEnvios $enviosModel;
     protected MUsuarios $usuariosModel;

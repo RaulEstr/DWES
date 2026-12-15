@@ -2,11 +2,9 @@
 <?=  $this->section("principal") ?>
 
 <?php 
-
-    
     // Boton para ir al login
     echo form_open(site_url()."/login");
-    echo form_submit("submitLogin", "IDENTIFICARSE");
+    echo form_submit("submitIrALogin", "IDENTIFICARSE");
     echo form_close();
 
     // Formulario para ir al panel de seguimiento

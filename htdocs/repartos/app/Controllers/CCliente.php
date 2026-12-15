@@ -9,7 +9,7 @@ use App\Models\Mestados;
 use App\Models\MIncidencias;
 use stdClass;
 
-class ClienteController extends BaseController
+class CCliente extends BaseController
 {
     protected MClientes $clienteModel;
     protected MEnvios $envioModel;
@@ -39,7 +39,8 @@ class ClienteController extends BaseController
             $this->envioModel->delete($this->request->getPost("id"));
         }
 
-        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->orderBy("fecha_entrega")->findAll();
+        $estadoId = $this->estadoModel->where("estado", "Creado")->find()[0]->id;
+        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->where("estado", $estadoId)->orderBy("fecha_entrega")->findAll();
         foreach($envios as $envio) {
             $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
         }
@@ -54,7 +55,8 @@ class ClienteController extends BaseController
             return redirect()->to(site_url()."/cliente/panel");
         }
 
-        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->orderBy("fecha_entrega")->findAll();
+        $estadoId = $this->estadoModel->where("estado", "Creado")->find()[0]->id;
+        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->where("estado", $estadoId)->orderBy("fecha_entrega")->findAll();
         foreach($envios as $envio) {
             $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
         }
@@ -133,7 +135,8 @@ class ClienteController extends BaseController
             
         }
 
-        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->orderBy("fecha_entrega")->findAll();
+        $estadoId = $this->estadoModel->where("estado", "Creado")->find()[0]->id;
+        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->where("estado", $estadoId)->orderBy("fecha_entrega")->findAll();
         foreach($envios as $envio) {
             $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
         }
@@ -153,13 +156,32 @@ class ClienteController extends BaseController
     }
 
     public function enCurso() {
-        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->orderBy("fecha_entrega")->findAll();
+        $estados = $this->estadoModel->where("estado", "Aceptado")->orWhere("estado", "En reparto")->find();
+        $estadosId = [$estados[0]->id, $estados[1]->id];
+
+        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->where("estado", $estadosId[0])->orWhere("estado", $estadosId[1])->orderBy("fecha_entrega")->findAll();
         foreach($envios as $envio) {
             $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
-            $envio->textoEstado = $this->estadoModel->where("estado", $envio->estado)->find()[0]->estado;
-            $envio->indicencias = $this->inciModel->where("envio", $envio->id)->find();
+            $envio->textoEstado = $this->estadoModel->find($envio->estado)->estado;
+            $envio->incidencias = $this->inciModel->where("envio", $envio->id)->find();
         }
         $datos["envios"] = $envios;
         return view("cliente/v_enCurso", $datos);
+    }
+
+    public function historial() {
+        $estadoId = $this->estadoModel->where("estado", "Entregado")->find()[0]->id;
+        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->where("estado", $estadoId)->orderBy("fecha_entrega")->findAll();
+        foreach($envios as $envio) {
+            $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
+            $envio->indicencias = $this->inciModel->where("envio", $envio->id)->find();
+        }
+        $datos["envios"] = $envios;
+        return view("cliente/v_historial", $datos);
+    }
+
+    public function cerrarSesion() {
+        $this->session->remove("cliente");
+        return redirect()->to(site_url());
     }
 }
