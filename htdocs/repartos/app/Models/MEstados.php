@@ -4,7 +4,7 @@ namespace App\Models;
 
 use CodeIgniter\Model;
 
-class Mestados extends Model
+class MEstados extends Model
 {
     protected $table            = 'estados';
     protected $primaryKey       = 'id';

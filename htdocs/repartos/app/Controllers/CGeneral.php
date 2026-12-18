@@ -4,6 +4,8 @@ namespace App\Controllers;
 
 use App\Models\MClientes;
 use App\Models\MEnvios;
+use App\Models\MEstados;
+use App\Models\MIncidencias;
 use App\Models\MTipos;
 use App\Models\MTransportistas;
 use App\Models\MUsuarios;
@@ -16,6 +18,8 @@ class CGeneral extends BaseController
     protected MTipos $tiposModel;
     protected MClientes $clientesModel;
     protected MTransportistas $transModel;
+    protected MEstados $estadoModel;
+    protected MIncidencias $inciModel;
     
     public function __construct() {
         $this->enviosModel = new MEnvios();
@@ -23,9 +27,13 @@ class CGeneral extends BaseController
         $this->tiposModel = new MTipos();
         $this->clientesModel = new MClientes();
         $this->transModel = new MTransportistas();
+        $this->estadoModel = new MEstados();
+        $this->inciModel = new MIncidencias();
     }
 
     public function index() {
+        $this->session->remove("transportista");
+        $this->session->remove("cliente");
         if($this->request->getPost("submitSeguimiento")) {
             $codigo = $this->request->getPost("codigo");
             if($this->enviosModel->existeEnvio($codigo)) {
@@ -36,8 +44,18 @@ class CGeneral extends BaseController
     }
 
     public function seguimiento(string $codigo) {
-        $datos["envio"] = $this->enviosModel->where("codigo", $codigo)->find();
+        if($this->request->getPost("submitInstrucciones")) {
+            $instrucciones = new stdClass();
+            $instrucciones->instrucciones = $this->request->getPost("instrucciones");
+            $this->enviosModel->update($this->request->getPost("id"), $instrucciones);
+        }
 
+
+        $envio = $this->enviosModel->where("codigo", $codigo)->find()[0];
+        $envio->textoEstado = $this->estadoModel->find($envio->estado)->estado;
+        $envio->incidencias = $this->inciModel->where("envio", $envio->id)->find();
+        $datos["envio"] = $envio;
+    
         return view("general/v_seguimiento", $datos);
     }
 

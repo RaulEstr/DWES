@@ -45,7 +45,7 @@ else{
                 echo "</ul></td>";
         
                 if($envio->textoEstado == "Aceptado") {
-                    echo "<td>".form_submit("submitRepatir", "REPARTIR")."</td>";
+                    echo "<td>".form_submit("submitRepartir", "REPARTIR")."</td>";
                 }
                 if($envio->textoEstado == "En reparto") {
                     echo "<td>".form_submit("submitEntregar", "MARCAR ENTRGADO")."</td>";

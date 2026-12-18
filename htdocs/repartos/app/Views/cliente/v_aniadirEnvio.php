@@ -1,5 +1,6 @@
 <?php
 echo "<hr>";
+
 echo form_open();
     echo "<table>";
         echo form_fieldset("Bultos");
@@ -21,7 +22,9 @@ echo form_open();
         echo form_fieldset_close();
     echo "</table>";
 echo form_close();
-
+if(session()->getFlashdata("errorBulto")) {
+    echo "<p>".session()->getFlashdata("errorBulto")."</p>";
+}
 $bultos = session()->get("bultos");
 if($bultos) {
     echo form_open();
@@ -33,14 +36,14 @@ if($bultos) {
                         echo "<td>nº ".($i + 1)."</td>";
                         echo "<td>".$bultos[$i]->peso."</td>";
                         if($bultos[$i]->fragil) {
-                            echo "<td>Fragil</td>";
+                            echo "<td>X</td>";
                         }
                         else{
                             echo "<td></td>";
                         }
 
                         if($bultos[$i]->urgente) {
-                            echo "<td>Urgente</td>";
+                            echo "<td>X</td>";
                         }
                         else {
                             echo "<td></td>";

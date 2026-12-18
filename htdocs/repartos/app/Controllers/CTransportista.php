@@ -5,7 +5,7 @@ namespace App\Controllers;
 use App\Models\MBultos;
 use App\Models\MClientes;
 use App\Models\MEnvios;
-use App\Models\Mestados;
+use App\Models\MEstados;
 use App\Models\MIncidencias;
 use App\Models\MTransportistas;
 use stdClass;
@@ -15,7 +15,7 @@ class CTransportista extends BaseController
     protected MClientes $clienteModel;
     protected MEnvios $envioModel;
     protected MBultos $bultoModel;
-    protected Mestados $estadoModel;
+    protected MEstados $estadoModel;
     protected MIncidencias $inciModel;
     protected MTransportistas $transModel;
 
@@ -23,13 +23,12 @@ class CTransportista extends BaseController
         $this->clienteModel = new MClientes();
         $this->envioModel = new MEnvios();
         $this->bultoModel = new MBultos();
-        $this->estadoModel = new Mestados();
+        $this->estadoModel = new MEstados();
         $this->inciModel = new MIncidencias();
         $this->transModel = new MTransportistas();
     }
 
     public function index() {
-
         if($this->request->getPost("submitRepartir")) {
             $envio = new stdClass();
             $envio->estado = $this->estadoModel->where("estado", "En reparto")->find()[0]->id;
@@ -115,7 +114,7 @@ class CTransportista extends BaseController
         $envios = $this->envioModel->where("transportista", $this->session->get("transportista"))->where("estado", $estadoId)->orderBy("fecha_entrega")->findAll();
         foreach($envios as $envio) {
             $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
-            $envio->indicencias = $this->inciModel->where("envio", $envio->id)->find();
+            $envio->incidencias = $this->inciModel->where("envio", $envio->id)->find();
         }
         $datos["envios"] = $envios;
         return view("transportista/v_historial", $datos);

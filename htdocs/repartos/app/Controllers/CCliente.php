@@ -5,7 +5,7 @@ namespace App\Controllers;
 use App\Models\MBultos;
 use App\Models\MClientes;
 use App\Models\MEnvios;
-use App\Models\Mestados;
+use App\Models\MEstados;
 use App\Models\MIncidencias;
 use stdClass;
 
@@ -14,14 +14,14 @@ class CCliente extends BaseController
     protected MClientes $clienteModel;
     protected MEnvios $envioModel;
     protected MBultos $bultoModel;
-    protected Mestados $estadoModel;
+    protected MEstados $estadoModel;
     protected MIncidencias $inciModel;
 
     public function __construct() {
         $this->clienteModel = new MClientes();
         $this->envioModel = new MEnvios();
         $this->bultoModel = new MBultos();
-        $this->estadoModel = new Mestados();
+        $this->estadoModel = new MEstados();
         $this->inciModel = new MIncidencias();
     }
 
@@ -67,29 +67,35 @@ class CCliente extends BaseController
     }
 
     public function aniadir() {
+        // $this->session->remove("bultos");
         $bultos = $this->session->get("bultos");
         if(!$bultos) {
             $this->session->set("bultos", []);
         }
 
         if($this->request->getPost("submitAniadirBulto")) {
-            $bulto = new stdClass();
-            $bulto->peso = $this->request->getPost("peso");
-            if($this->request->getPost("fragil")) {
-                $bulto->fragil = true;
+            if($this->request->getPost("peso") == "" || $this->request->getPost("peso") <= 0) {
+                $this->session->setFlashData("errorBulto", "El bulto tiene que tener un peso mayor a 0");
             }
-            else {
-                $bulto->fragil = false;
-            }
-            if($this->request->getPost("urgente")) {
-                $bulto->urgente = true;
-            }
-            else {
-                $bulto->urgente = false;
-            }
+            else{
+                $bulto = new stdClass();
+                $bulto->peso = $this->request->getPost("peso");
+                if($this->request->getPost("fragil")) {
+                    $bulto->fragil = true;
+                }
+                else {
+                    $bulto->fragil = false;
+                }
+                if($this->request->getPost("urgente")) {
+                    $bulto->urgente = true;
+                }
+                else {
+                    $bulto->urgente = false;
+                }
 
-            $bultos[] = $bulto;
-            $this->session->set("bultos", $bultos);
+                $bultos[] = $bulto;
+                $this->session->set("bultos", $bultos);
+            }
         }
 
         if($this->request->getPost("submitAniadirEnvio")) {
@@ -111,6 +117,7 @@ class CCliente extends BaseController
             if(trim($this->request->getPost("direccion")) == "" || trim($this->request->getPost("email")) == "" 
                 ||  trim($this->request->getPost("telefono")) == "" || trim($this->request->getPost("fecha_entrega")) == "") {
                 $enviar = false;
+                $this->session->setFlashData("error", "No puede haber campos vacios");
             }
 
             if($enviar) {
@@ -174,7 +181,7 @@ class CCliente extends BaseController
         $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->where("estado", $estadoId)->orderBy("fecha_entrega")->findAll();
         foreach($envios as $envio) {
             $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
-            $envio->indicencias = $this->inciModel->where("envio", $envio->id)->find();
+            $envio->incidencias = $this->inciModel->where("envio", $envio->id)->find();
         }
         $datos["envios"] = $envios;
         return view("cliente/v_historial", $datos);

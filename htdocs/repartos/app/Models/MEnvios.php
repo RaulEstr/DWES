@@ -14,7 +14,7 @@ class MEnvios extends Model
     protected $protectFields    = true;
     protected $allowedFields    = [ "codigo", "direccion", "email", "telefono",
                                     "estado", "fecha_entrega", "instrucciones",
-                                    "transportista", "cliente", "comision", "instrucciones_aceptadas" ];
+                                    "transportista", "cliente", "comision", ];
 
     public function existeEnvio(string $codigo) {
         $envio = $this->where("codigo", $codigo)->find();
