@@ -2,6 +2,11 @@
 <?=  $this->section("principal") ?>
 
 <?php 
+
+    if(session()->getFlashdata("exiteEmail")) {
+        echo "<p>".session()->getFlashdata("exiteEmail")."</p>";
+    }
+
     echo form_open();
     echo form_label("Nombre: ");
     echo form_input("nombre");
@@ -10,7 +15,7 @@
     echo form_input("direccion");
     echo "<br>";
     echo form_label("Email: ");
-    echo form_input("email", session()->get("email"), ["readonly"=>"true"]);
+    echo form_input("email", session()->get("email"));
     echo form_label("Password: ");
     echo form_password("password", session()->get("password"));
     echo "<br>";

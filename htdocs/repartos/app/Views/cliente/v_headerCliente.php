@@ -2,21 +2,21 @@
     <div class="container-fluid">
         <ul class="navbar-nav w-100 align-items-center gap-2">
             <?php 
-                if(url_is("cliente/panel")) {
+                if(url_is("cliente/panel*")) {
                     echo "<li class=\"nav-item \"><a class=\"nav-link active fw-bold\" href=\"".site_url()."/cliente/panel"."\">Paquetes sin aceptar</a></li>";
                 }
                 else {
                     echo "<li class=\"nav-item\"><a class=\"nav-link\" href=\"".site_url()."/cliente/panel"."\">Paquetes sin aceptar</a></li>";
                 }
 
-                if(url_is("cliente/encurso")) {
+                if(url_is("cliente/encurso*")) {
                     echo "<li class=\"nav-item\"><a class=\"nav-link active fw-bold\" href=\"".site_url()."/cliente/encurso"."\">Paquetes en curso</a></li>";
                 }
                 else {
                     echo "<li class=\"nav-item\"><a class=\"nav-link\" href=\"".site_url()."/cliente/encurso"."\">Paquetes en curso</a></li>";
                 }
 
-                if(url_is("cliente/historial")) {
+                if(url_is("cliente/historial*")) {
                     echo "<li class=\"nav-item\"><a class=\"nav-link active fw-bold\" href=\"".site_url()."/cliente/historial"."\">Historial</a></li>";
                 }
                 else {

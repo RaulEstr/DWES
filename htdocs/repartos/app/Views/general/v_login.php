@@ -3,10 +3,6 @@
 
 
 <?php 
-    if(session()->getFlashdata("exiteEmail")) {
-        echo "<p>".session()->getFlashdata("exiteEmail")."</p>";
-    }
-
     if(session()->getFlashdata("usuarioRegistrado")) {
         echo "<p>".session()->getFlashdata("usuarioRegistrado")."</p>";
     }

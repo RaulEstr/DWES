@@ -3,21 +3,21 @@
         <ul class="navbar-nav w-100 align-items-center gap-2">
             <?php 
 
-                if(url_is("transportista/panel")) {
+                if(url_is("transportista/panel*")) {
                     echo "<li class=\"nav-item\"><a class=\"nav-link active fw-bold\" href=\"".site_url()."/transportista/panel"."\">Paquetes aceptados</a></li>";
                 }
                 else {
                     echo "<li class=\"nav-item\"><a class=\"nav-link\" href=\"".site_url()."/transportista/panel"."\">Paquetes aceptados</a></li>";
                 }
 
-                if(url_is("transportista/poraceptar")) {
+                if(url_is("transportista/poraceptar*")) {
                     echo "<li class=\"nav-item\"><a class=\"nav-link active fw-bold\" href=\"".site_url()."/transportista/poraceptar"."\">Paquetes por aceptar</a></li>";
                 }
                 else{
                     echo "<li class=\"nav-item\"><a class=\"nav-link\" href=\"".site_url()."/transportista/poraceptar"."\">Paquetes por aceptar</a></li>";
                 }
                 
-                if(url_is("transportista/historial")) {
+                if(url_is("transportista/historial*")) {
                     echo "<li class=\"nav-item\"><a class=\"nav-link active fw-bold\" href=\"".site_url()."/transportista/historial"."\">Historial</a></li>";
                 }
                 else{

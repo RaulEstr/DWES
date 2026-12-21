@@ -81,16 +81,10 @@ class CGeneral extends BaseController
         }
 
         if($this->request->getPost("submitRegistro")) {
-            $email = $this->request->getPost("email");
-            if($this->usuariosModel->existeUsuario($email)) {
-                $this->session->setFlashData("exiteEmail", "Ya existe un usuario con este email");
-            }
-            else {
-                $this->session->set("email", $email);
-                $this->session->set("password", $this->request->getPost("password"));
-                $datos["tipos"] = $this->tiposModel->findAll();
-                return view("general/v_registroBase", $datos);
-            }
+            $this->session->set("email", $this->request->getPost("email"));
+            $this->session->set("password", $this->request->getPost("password"));
+            $datos["tipos"] = $this->tiposModel->findAll();
+            return view("general/v_registroBase", $datos);
         }
 
         if($this->request->getPost("submitPaso1")) {
@@ -104,39 +98,54 @@ class CGeneral extends BaseController
         }
 
         if($this->request->getPost("submitRegistroCliente")) {
-            $usuario = new stdClass();
-            $usuario->email = $this->request->getPost("email");
-            $usuario->password = $this->request->getPost("password");
-            $tipo = $this->tiposModel->where("tipo", "Cliente")->find();
-            $usuario->tipo = $tipo[0]->id;
-            $usuarioID = $this->usuariosModel->insert($usuario);
+            $email = $this->request->getPost("email");
+            if($this->usuariosModel->existeUsuario($email)) {
+                $this->session->setFlashData("exiteEmail", "Ya existe un usuario con este email");
+                return view("general/v_registroCliente");
+            }
+            else {
+                $usuario = new stdClass();
+                $usuario->email = $this->request->getPost("email");
+                $usuario->password = $this->request->getPost("password");
+                $tipo = $this->tiposModel->where("tipo", "Cliente")->find();
+                $usuario->tipo = $tipo[0]->id;
+                $usuarioID = $this->usuariosModel->insert($usuario);
 
-            $cliente = new stdClass();
-            $cliente->usuario = $usuarioID;
-            $cliente->nombre = $this->request->getPost("nombre");
-            $cliente->direccion = $this->request->getPost("direccion");
-            $this->clientesModel->insert($cliente);
-            $this->session->setFlashData("usuarioRegistrado", "Cliente registrado con éxito, ya puedes iniciar sesión");
+                $cliente = new stdClass();
+                $cliente->usuario = $usuarioID;
+                $cliente->nombre = $this->request->getPost("nombre");
+                $cliente->direccion = $this->request->getPost("direccion");
+                $this->clientesModel->insert($cliente);
+                $this->session->setFlashData("usuarioRegistrado", "Cliente registrado con éxito, ya puedes iniciar sesión");
+                $this->session->remove("email");
+                $this->session->remove("password");
+            }
         }
 
         if($this->request->getPost("submitRegistroTransportista")) {
-            $usuario = new stdClass();
-            $usuario->email = $this->request->getPost("email");
-            $usuario->password = $this->request->getPost("password");
-            $tipo = $this->tiposModel->where("tipo", "Transportista")->find();
-            $usuario->tipo = $tipo[0]->id;
-            $usuarioID = $this->usuariosModel->insert($usuario);
+            $email = $this->request->getPost("email");
+            if($this->usuariosModel->existeUsuario($email)) {
+                $this->session->setFlashData("exiteEmail", "Ya existe un usuario con este email");
+                return view("general/v_registroTransportista");
+            }
+            else{
+                $usuario = new stdClass();
+                $usuario->email = $this->request->getPost("email");
+                $usuario->password = $this->request->getPost("password");
+                $tipo = $this->tiposModel->where("tipo", "Transportista")->find();
+                $usuario->tipo = $tipo[0]->id;
+                $usuarioID = $this->usuariosModel->insert($usuario);
 
-            $transportista = new stdClass();
-            $transportista->usuario = $usuarioID;
-            $transportista->nombre = $this->request->getPost("nombre");
-            $transportista->comision_minima = $this->request->getPost("comision_minima");
-            $this->transModel->insert($transportista);
-            $this->session->setFlashData("usuarioRegistrado", "Transportista registrado con éxito, ya puedes iniciar sesión");
+                $transportista = new stdClass();
+                $transportista->usuario = $usuarioID;
+                $transportista->nombre = $this->request->getPost("nombre");
+                $transportista->comision_minima = $this->request->getPost("comision_minima");
+                $this->transModel->insert($transportista);
+                $this->session->setFlashData("usuarioRegistrado", "Transportista registrado con éxito, ya puedes iniciar sesión");
+                $this->session->remove("email");
+                $this->session->remove("password");
+            }
         }
-
-        $this->session->remove("email");
-        $this->session->remove("password");
         return view("general/v_login");
     }
 }
