@@ -108,7 +108,6 @@ class CTransportista extends BaseController
         return view("transportista/v_porAceptar", $datos);
     }
 
-
     public function historial() {
         $estadoId = $this->estadoModel->where("estado", "Entregado")->find()[0]->id;
         $envios = $this->envioModel->where("transportista", $this->session->get("transportista"))->where("estado", $estadoId)->orderBy("fecha_entrega")->findAll();
@@ -118,6 +117,27 @@ class CTransportista extends BaseController
         }
         $datos["envios"] = $envios;
         return view("transportista/v_historial", $datos);
+    }
+
+    public function revocar() {
+        if($this->request->getPost("submitRevocar")) {
+            foreach($this->request->getPost("aRevocar") as $envioId) {
+                $estadoId = $this->estadoModel->where("estado", "Creado")->find()[0]->id;
+                $envio = new stdClass();
+                $envio->estado = $estadoId;
+                $this->envioModel->update($envioId, $envio);
+            }
+            $this->session->setFlashData("cantidadRevocados", "Se han revocado ".count($this->request->getPost("aRevocar"))." envios");
+        }
+
+        $estadoId = $this->estadoModel->where("estado", "Aceptado")->find()[0]->id;
+        $envios = $this->envioModel->where("transportista", $this->session->get("transportista"))->where("estado", $estadoId)->find();
+        foreach($envios as $envio) {
+            $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
+            $envio->incidencias = $this->inciModel->where("envio", $envio->id)->find();
+        }
+        $datos["envios"] = $envios;
+        return view("transportista/v_revocar", $datos);
     }
 
     public function cerrarSesion() {

@@ -187,6 +187,41 @@ class CCliente extends BaseController
         return view("cliente/v_historial", $datos);
     }
 
+    public function sinAceptar() {
+        $estadoId = $this->estadoModel->where("estado", "Creado")->find()[0]->id;
+        $envios = $this->envioModel->where("cliente", $this->session->get("cliente"))->where("estado", $estadoId)->orderBy("fecha_entrega")->findAll();
+        foreach($envios as $envio) {
+            $envio->bultos = $this->bultoModel->where("envio", $envio->id)->find();
+        }
+        $datos["envios"] = $envios;
+
+        return view("cliente/v_envios_sin_aceptar", $datos);
+    }
+
+    public function aniadirbulto(int $id) {
+        if($this->request->getPost("submitBulto")) {
+            if($this->request->getPost("peso") <= 0) {
+                $this->session->setFlashData("pesoMal", "El peso tiene que ser mayor a 0");
+            }
+            else {
+                $bulto = new stdClass();
+                $bulto->envio = $id;
+                $bulto->peso = $this->request->getPost("peso");
+                if($this->request->getPost("urgente")) {
+                    $bulto->urgente = true;
+                }
+                if($this->request->getPost("fragil")) {
+                    $bulto->fragil = true;
+                }
+
+                $this->bultoModel->insert($bulto);
+            }
+        }
+
+        $datos["bultos"] = $this->bultoModel->where("envio", $id)->find();
+        return $this->sinAceptar().view("cliente/v_edit_bultos", $datos);
+    }
+
     public function cerrarSesion() {
         $this->session->remove("cliente");
         return redirect()->to(site_url());

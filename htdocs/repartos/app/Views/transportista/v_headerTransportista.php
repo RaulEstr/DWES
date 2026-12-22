@@ -23,6 +23,13 @@
                 else{
                     echo "<li class=\"nav-item\"><a class=\"nav-link\" href=\"".site_url()."/transportista/historial"."\">Historial</a></li>";
                 }
+
+                if(url_is("transportista/revocar*")) {
+                    echo "<li class=\"nav-item\"><a class=\"nav-link active fw-bold\" href=\"".site_url()."/transportista/revocar"."\">REVOCAR ENVÍOS</a></li>";
+                }
+                else {
+                    echo "<li class=\"nav-item\"><a class=\"nav-link\" href=\"".site_url()."/transportista/revocar"."\">REVOCAR ENVÍOS</a></li>";
+                }
                 
                 echo "<li class=\"nav-item ms-auto\"><a class=\"nav-link\" href=\"".site_url()."/transportista/logout"."\">Cerrar sesion</a></li>";
             ?>

@@ -22,6 +22,13 @@
                 else {
                     echo "<li class=\"nav-item\"><a class=\"nav-link\" href=\"".site_url()."/cliente/historial"."\">Historial</a></li>";
                 }
+
+                if(url_is("cliente/sinaceptar*")) {
+                    echo "<li class=\"nav-item\"><a class=\"nav-link active fw-bold\" href=\"".site_url()."/cliente/sinaceptar"."\">ENVÍOS SIN ACEPTAR</a></li>";
+                }
+                else {
+                    echo "<li class=\"nav-item\"><a class=\"nav-link\" href=\"".site_url()."/cliente/sinaceptar"."\">ENVÍOS SIN ACEPTAR</a></li>";
+                }
                 
                 echo "<li class=\"nav-item ms-auto\"><a class=\"nav-link\" href=\"".site_url()."/cliente/logout"."\">Cerrar sesion</a></li>";
             ?>

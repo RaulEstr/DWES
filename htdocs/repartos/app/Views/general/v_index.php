@@ -11,7 +11,7 @@
 
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-12 col-md-7 col-lg-5">
+        <div class="col-5">
             <div class="card shadow-sm">
                 <div class="card-body p-4">
                     <h2 class="h4 mb-3 text-center">Seguimiento</h2>

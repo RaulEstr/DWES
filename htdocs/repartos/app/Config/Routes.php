@@ -22,3 +22,8 @@ $routes->match(["GET", "POST"], "/transportista/panel/(:any)", "CTransportista::
 $routes->match(["GET", "POST"], "/transportista/poraceptar", "CTransportista::porAceptar");
 $routes->match(["GET", "POST"], "/transportista/historial", "CTransportista::historial");
 $routes->get("/transportista/logout", "CTransportista::cerrarSesion");
+
+// Examen
+$routes->get("/cliente/sinaceptar", "CCliente::sinAceptar");
+$routes->match(["GET", "POST"], "/cliente/sinaceptar/aniadirbulto/(:any)", "CCliente::aniadirBulto/$1");
+$routes->match(["GET", "POST"], "/transportista/revocar", "CTransportista::revocar");
