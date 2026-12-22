@@ -121,13 +121,19 @@ class CTransportista extends BaseController
 
     public function revocar() {
         if($this->request->getPost("submitRevocar")) {
-            foreach($this->request->getPost("aRevocar") as $envioId) {
-                $estadoId = $this->estadoModel->where("estado", "Creado")->find()[0]->id;
-                $envio = new stdClass();
-                $envio->estado = $estadoId;
-                $this->envioModel->update($envioId, $envio);
+            if(!$this->request->getPost("aRevocar")) {
+                $this->session->setFlashData("cantidadRevocados", "No se ha seleccionado ningún envío a revocar");
             }
-            $this->session->setFlashData("cantidadRevocados", "Se han revocado ".count($this->request->getPost("aRevocar"))." envios");
+            else {
+                foreach($this->request->getPost("aRevocar") as $envioId) {
+                    $estadoId = $this->estadoModel->where("estado", "Creado")->find()[0]->id;
+                    $envio = new stdClass();
+                    $envio->estado = $estadoId;
+                    $this->envioModel->update($envioId, $envio);
+                }
+                $this->session->setFlashData("cantidadRevocados", "Se han revocado ".count($this->request->getPost("aRevocar"))." envios");
+            }
+            
         }
 
         $estadoId = $this->estadoModel->where("estado", "Aceptado")->find()[0]->id;
